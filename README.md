@@ -4,7 +4,7 @@
 [![stable-diffusion.cpp](https://img.shields.io/badge/Engine-stable--diffusion.cpp-orange?style=for-the-badge)](https://github.com/leejet/stable-diffusion.cpp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-Run AI image generation, image editing, and video generation on Kaggle's free Tesla T4 GPU tier. The notebooks use [ComfyUI](https://github.com/Comfy-Org/ComfyUI) for FIBO 2.0 and Qwen-Image-2.1, and [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) for the GGUF image/video pipelines.
+Run AI image generation, image editing, and video generation on Kaggle's free Tesla T4 GPU tier. MiniMax H3 Turbo runs through Wan2GP. Other notebooks use [ComfyUI](https://github.com/Comfy-Org/ComfyUI) for FIBO 2.0 and Qwen-Image-2.1, and [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) for the GGUF image/video pipelines.
 
 ---
 
@@ -12,6 +12,10 @@ Run AI image generation, image editing, and video generation on Kaggle's free Te
 
 This studio is designed to be a unified, future-proof suite for running generative AI on free cloud platforms.
 
+- **`[x]` MiniMax H3 Turbo INT8 Video + Audio** (New)
+  - Generate video with synced 32 kHz stereo audio, including dialogue, sound effects, and music. Start from text, an image, or first and last frames. The `fused` variant also supports reference images and a voice sample.
+  - Runs the pruned 20B INT8 ConvRot model across both GPUs on Kaggle **T4 x2** using Wan2GP. The default PDMD variant uses four denoising steps.
+  - **Under 3 minutes** for a short clip in maintainer testing after setup and model loading. Generation time varies with resolution, duration, and model settings.
 - **`[x]` FIBO 2.0 Image Generation & Editing Studio** (New)
   - Beginner-friendly Gradio studio with text-to-image, image editing/remixing, style presets, session gallery, and ZIP export.
   - FIBO 2.0 Edit Turbo INT8 ConvRot + Qwen3-VL 4B INT8 ConvRot + FLUX.2 VAE, running through native ComfyUI nodes.
@@ -46,6 +50,7 @@ To support clean execution, the repository separates user-facing entry points fr
 ```
 free-aistudio/
 ├── notebooks/
+│   ├── minimax-h3-turbo-int8-video-audio.ipynb  # 🎬 MiniMax H3 Turbo Video + Audio (Kaggle T4 x2)
 │   ├── fibo2.ipynb              # 🎨 FIBO 2.0 Image Generation & Editing Studio (Kaggle)
 │   ├── qwen-image-2-1.ipynb     # ⚡ Qwen-Image-2.1 Turbo Notebook (Kaggle T2I & I2I Studio)
 │   ├── ltx2-3-video.ipynb       # 🎬 LTX-Video 2.3 Jupyter Notebook (Kaggle Video Studio)
@@ -67,6 +72,7 @@ Rather than creating code from scratch, you import one of our pre-configured not
 
 ### Step 1: Download your preferred notebook
 Save one of the user-facing notebooks from this repository to your local machine:
+- 🎬 **[MiniMax H3 Turbo INT8](notebooks/minimax-h3-turbo-int8-video-audio.ipynb)** (Kaggle T4 x2 video generation with synced audio)
 - 🎨 **[fibo2.ipynb](notebooks/fibo2.ipynb)** (For FIBO 2.0 image generation, editing/remixing, and session downloads)
 - ⚡ **[qwen-image-2-1.ipynb](notebooks/qwen-image-2-1.ipynb)** (For ultra-fast Qwen 2.1 Text-to-Image & Image-to-Image remixing)
 - 🎬 **[ltx2-3-video.ipynb](notebooks/ltx2-3-video.ipynb)** (For video generation)
@@ -76,11 +82,12 @@ Save one of the user-facing notebooks from this repository to your local machine
 1. Go to [Kaggle Notebooks](https://www.kaggle.com/code) and click **New Notebook**.
 2. Click **File** → **Upload Notebook** and select the `.ipynb` file you just downloaded.
 3. In the notebook settings panel (right-hand sidebar):
-   - Set **Accelerator** to **GPU T4** (either 1x or 2x T4).
+   - Set **Accelerator** to **GPU T4**. Select **GPU T4 x2** for MiniMax H3 Turbo, which requires both GPUs.
    - Ensure **Internet** is turned **On**.
 
 ### Step 3: Run the Cells
 Once imported, run the pre-made cells in sequence:
+- **For MiniMax H3 Turbo**: Run Step 1 to install dependencies and download roughly 40 GB of weights, then run Step 2 to load the model and launch the studio. Open the Cloudflare or Gradio link printed by Step 2. Try **480p, 5 seconds, and 4 steps** with the default `pdmd` variant. To use reference images or a voice sample, select `H3_VARIANT = "fused"` in Step 1. Finished MP4s with audio are saved to `/kaggle/working/outputs`.
 - **For FIBO 2.0**: Run Steps 1–4 in order in a fresh GPU session. The notebook installs ComfyUI, downloads roughly 14 GB of weights into temporary `/tmp` storage, and launches the Gradio studio through a public Cloudflare link. Start with 4 steps. Use **Text to Image** to generate, **Image Edit & Remix** to upload and edit, and **Session History & Download** to export original PNGs as a ZIP before ending the session. Anyone with the tunnel link can access the running studio. Troubleshooting and credits are included in the notebook.
 - **For Qwen-Image-2.1 Turbo**: Run the cells from Step 1 through Step 5. The notebook will automatically redirect Hugging Face / Torch cache to `/tmp` (bypassing Kaggle's 20 GB disk limit), download all INT8 DiT and Qwen3-VL 8B weights via fast multi-threaded `aria2c` (~90s), boot the ComfyUI backend daemon, and print your public Cloudflare Tunnel link (`*.trycloudflare.com`) to launch the interactive Gradio UI.
 - **For LTX-Video & Z-Image-Turbo**: The notebook will automatically sync the repository code, download the pre-built C++ server binary and optimized model weights, launch the background API inference server, and display your Gradio Web UI link.
@@ -130,6 +137,8 @@ To run the experimental high-quality FP8 model studio, you need a CUDA-enabled e
 
 ## ❤️ Credits
 Built by the YouTube community for free AI generation. Inference powered by [ComfyUI](https://github.com/Comfy-Org/ComfyUI) and [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp).
+
+The MiniMax H3 Turbo notebook was created by **AIQUEST Academy** and uses Wan2GP for inference.
 
 The FIBO notebook credits [BRIA AI](https://huggingface.co/briaai/Fibo-2.0-edit-turbo) for FIBO 2.0, [Comfy Org](https://huggingface.co/Comfy-Org/Fibo-2.0) for the repackaged INT8 ConvRot weights, Qwen for the text encoder, and Black Forest Labs for the FLUX.2 VAE. The interface and downloads use Gradio, Cloudflare Tunnel, and aria2.
 
